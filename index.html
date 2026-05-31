@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pastas Seguras</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#050816;
+color:white;
+padding:20px;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(15px);
+padding:20px;
+border-radius:25px;
+border:1px solid #8a2be2;
+box-shadow:0 0 25px #8a2be2;
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+color:#00e5ff;
+}
+
+input, textarea{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+outline:none;
+border-radius:12px;
+background:#10182e;
+color:white;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:12px;
+background:linear-gradient(90deg,#a020f0,#00e5ff);
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+.pasta{
+background:#10182e;
+margin-top:15px;
+padding:15px;
+border-radius:15px;
+cursor:pointer;
+}
+
+.pasta h3{
+color:#00e5ff;
+}
+
+.caminho{
+margin-bottom:15px;
+color:#bbb;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🔒 Pastas Seguras</h1>
+
+<div class="caminho" id="caminho">Raiz</div>
+
+<input type="text" id="nomePasta" placeholder="Nome da pasta">
+
+<textarea id="textoPasta"
+placeholder="Texto dentro da pasta"></textarea>
+
+<button onclick="criarPasta()">
+Criar Pasta
+</button>
+
+<button onclick="voltar()">
+⬅ Voltar
+</button>
+
+<div id="listaPastas"></div>
+
+</div>
+
+<script>
+
+let estrutura =
+JSON.parse(localStorage.getItem("pastasSeguras")) || {
+nome:"Raiz",
+texto:"",
+pastas:[]
+};
+
+let atual = estrutura;
+let historico = [];
+
+function salvar(){
+localStorage.setItem(
+"pastasSeguras",
+JSON.stringify(estrutura)
+);
+}
+
+function atualizarTela(){
+
+document.getElementById("listaPastas").innerHTML="";
+
+atual.pastas.forEach((pasta,index)=>{
+
+let div=document.createElement("div");
+div.className="pasta";
+
+div.innerHTML=`
+<h3>📁 ${pasta.nome}</h3>
+<p>${pasta.texto || "Sem texto"}</p>
+`;
+
+div.onclick=()=>{
+
+historico.push(atual);
+atual=pasta;
+
+document.getElementById("caminho").innerText=
+"📂 "+pasta.nome;
+
+atualizarTela();
+};
+
+document.getElementById("listaPastas")
+.appendChild(div);
+
+});
+}
+
+function criarPasta(){
+
+let nome=
+document.getElementById("nomePasta").value;
+
+let texto=
+document.getElementById("textoPasta").value;
+
+if(nome==""){
+alert("Digite o nome da pasta");
+return;
+}
+
+atual.pastas.push({
+nome:nome,
+texto:texto,
+pastas:[]
+});
+
+salvar();
+
+document.getElementById("nomePasta").value="";
+document.getElementById("textoPasta").value="";
+
+atualizarTela();
+}
+
+function voltar(){
+
+if(historico.length>0){
+
+atual=historico.pop();
+
+document.getElementById("caminho").innerText=
+"📂 "+atual.nome;
+
+atualizarTela();
+
+}
+}
+
+atualizarTela();
+
+</script>
+
+</body>
+</html>
